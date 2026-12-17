@@ -86,6 +86,26 @@ Tuần này nhóm em vận dụng: cây nhiều nhánh với bảng chữ cái c
 
 Theo kế hoạch ban đầu, tuần 3 nhóm em sẽ nạp từ điển từ 20.000 từ trở lên vào hai trie, đo số node, số cạnh, ước lượng số byte và thời gian chèn, tra, tìm theo tiền tố; thí nghiệm với đầu vào đa dạng và adversarial; đối chiếu kết quả với std::set; thử một tối ưu và ghi lại số liệu trước và sau.
 
-## 8. Nhật ký sử dụng AI
+## 8. Phân công công việc
+
+Nhóm em gồm hai thành viên:
+
+1. Trần Trọng Nghĩa — MSSV 25110046
+2. Trần Việt Tiến — MSSV 25110064
+
+Công việc tuần 2 được chia như sau:
+
+Trần Trọng Nghĩa phụ trách:
+- Cài đặt StandardTrie: initStandardTrie, freeStandardTrie, insertStandardTrie, searchStandardTrie, autocompleteStandardTrie.
+- Viết và chạy test T1 (ví dụ 7 từ của tuần 1 và data/small.txt), đối chiếu số node, số cạnh với bản lần tay.
+- Viết mục 1, mục 2 (tiến độ, kết quả kiểm thử) và mục 5 (nháp độ phức tạp) của báo cáo.
+
+Trần Việt Tiến phụ trách:
+- Cài đặt PatriciaTrie: initPatriciaTrie, freePatriciaTrie, insertPatriciaTrie (đủ ba trường hợp, kể cả tách node), searchPatriciaTrie, autocompletePatriciaTrie (xử lý tiền tố dừng giữa nhãn).
+- Viết và chạy test T2 (edge case, ký tự ngoài a–z) và T3 (adversarial tiền tố 500 ký tự).
+- Viết mục 3 (giải thích hàm insertPatriciaTrie) và mục 4 (bất biến) của báo cáo.
+
+
+## 9. Nhật ký sử dụng AI
 
 Nhóm em ghi lại việc sử dụng AI tại docs/ai_log.md.
