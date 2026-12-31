@@ -1,0 +1,10 @@
+car
+card
+care
+cat
+dog
+door
+dot
+app
+apple
+apply
