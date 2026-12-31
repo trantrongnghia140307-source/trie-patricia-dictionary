@@ -137,7 +137,7 @@ Giao diện web (`web/index.html` + `web/server.py`) **chỉ là công cụ tr�
 
 ## 9. Phản ánh cá nhân (Reflection — Tiêu chí E2)
 
-> *Lưu ý: hai bạn đọc lại và chỉnh thêm theo đúng trải nghiệm thực tế của mình trước khi commit nhé.*
+
 
 - **Trần Trọng Nghĩa (`25110046`):** Khó nhất với em là đảm bảo số liệu đo đạc phản ánh đúng lý thuyết và không bỏ sót edge case (ban đầu bộ dữ liệu lấy mẫu bước nhảy cố định làm thiếu nhiều từ quen thuộc, sau đó bộ test thiếu kiểm tra ký tự ngoài `a–z` và chưa đối chiếu autocomplete với `std::set`). AI hỗ trợ tốt phần dựng khung benchmark, web demo và gợi ý cách tổ chức test oracle, nhưng nhóm phải tự kiểm chứng lại từng con số và bổ sung cột **bytes** theo góp ý của thầy. Nếu làm lại, em sẽ tách commit theo 2 tài khoản ngay từ Tuần 1–2 và thiết kế bộ test oracle song song với lúc viết code.
 - **Trần Việt Tiến (`25110064`):** Khó nhất với em là xử lý đúng mọi nhánh khi tách node (`splitNode`) trong `insertPatriciaTrie` và trường hợp tiền tố `autocomplete` kết thúc ở giữa một nhãn cạnh — rất dễ làm mất nhánh con cũ hoặc bật sai cờ `isEndOfWord`. Khi làm thí nghiệm `CompactPatriciaTrie`, em học được rằng kích thước node nhỏ (giảm 70,43% bytes) không chỉ tiết kiệm RAM mà còn giúp DFS và tra cứu nhanh hơn nhờ tận dụng CPU cache. Nếu làm lại, em sẽ tự cài thêm `deleteWord` + hàm gộp cạnh sớm hơn để luyện chắc thao tác con trỏ cho buổi bảo vệ.
