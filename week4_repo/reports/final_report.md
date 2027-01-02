@@ -101,6 +101,23 @@ Gọi $L = |word|$ là độ dài từ cần tra/chèn, $P = |prefix|$ là độ
 - Thời gian chèn: `4,65 ms` $\rightarrow$ `5,18 ms` (chậm hơn nhẹ do `vector::insert`), nhưng **Exact lookup** (`6,17 ms` $\rightarrow$ `5,27 ms`) và **Prefix search** (`2,49 ms` $\rightarrow$ `2,06 ms`) nhanh hơn nhờ tăng tính cục bộ cache và DFS không quét 26 ô `NULL`.
 - **Quyết định:** **GIỮ (`KEPT`)** trong phạm vi bài toán từ điển ưu tiên bộ nhớ và truy vấn đọc.
 
+### 5.4. Thời gian tra cứu theo độ dài tiền tố chung (50 / 100 / 150 / 200 ký tự)
+Thực nghiệm trên **2.000 từ** cùng chia sẻ tiền tố dài $P \in \{50, 100, 150, 200\}$ ký tự (`runPrefixLengthSweep` trong `src/main.cpp`, lặp 10 lần = **40.000 truy vấn** `exact lookup` cho mỗi mức độ dài):
+
+| Độ dài tiền tố $P$ | `StdNodes` | `PatNodes` | `StdLookup` (ms) | `PatLookup` (ms) | Tăng tốc (`Patricia`) |
+|---:|---:|---:|---:|---:|---:|
+| 50 | 4.753 | 2.704 | 3,18 | 1,83 | **1,74x** |
+| 100 | 4.803 | 2.704 | 6,60 | 2,94 | **2,24x** |
+| 150 | 4.853 | 2.704 | 12,04 | 4,97 | **2,42x** |
+| 200 | 4.903 | 2.704 | 16,94 | 5,53 | **3,06x** |
+
+- **Nhận xét:** Khi $P$ tăng thêm 50 ký tự, `StandardTrie` luôn phải thêm đúng **50 node mới** (`4.753 → 4.903`) và thời gian tra cứu tăng gần tuyến tính theo $L$ (`3,18 → 16,94 ms`). Trong khi đó, `PatriciaTrie` giữ nguyên số node là **2.704** (toàn bộ tiền tố $P$ ký tự chỉ nằm trên 1 cạnh nén) nên mức tăng tốc mở rộng từ **1,74x** lên **3,06x**.
+
+### 5.5. Ảnh chụp Web Demo trả về 10 gợi ý
+- Ảnh chụp màn hình trang `http://127.0.0.1:8080` khi gõ truy vấn `"app"` trả về đủ 10 từ gợi ý (`appalled` $\rightarrow$ `appealing`, `StandardTrie: 20.10 µs` vs `PatriciaTrie: 8.90 µs`) được lưu tại `docs/web_demo_10_suggestions.jpg`.
+
+![Web Demo Autocomplete 10 suggestions](../docs/web_demo_10_suggestions.jpg)
+
 ---
 
 ## 6. Self-Explanation cho từng yêu cầu kỹ thuật
@@ -136,8 +153,6 @@ Giao diện web (`web/index.html` + `web/server.py`) **chỉ là công cụ tr�
 ---
 
 ## 9. Phản ánh cá nhân (Reflection — Tiêu chí E2)
-
-
 
 - **Trần Trọng Nghĩa (`25110046`):** Khó nhất với em là đảm bảo số liệu đo đạc phản ánh đúng lý thuyết và không bỏ sót edge case (ban đầu bộ dữ liệu lấy mẫu bước nhảy cố định làm thiếu nhiều từ quen thuộc, sau đó bộ test thiếu kiểm tra ký tự ngoài `a–z` và chưa đối chiếu autocomplete với `std::set`). AI hỗ trợ tốt phần dựng khung benchmark, web demo và gợi ý cách tổ chức test oracle, nhưng nhóm phải tự kiểm chứng lại từng con số và bổ sung cột **bytes** theo góp ý của thầy. Nếu làm lại, em sẽ tách commit theo 2 tài khoản ngay từ Tuần 1–2 và thiết kế bộ test oracle song song với lúc viết code.
 - **Trần Việt Tiến (`25110064`):** Khó nhất với em là xử lý đúng mọi nhánh khi tách node (`splitNode`) trong `insertPatriciaTrie` và trường hợp tiền tố `autocomplete` kết thúc ở giữa một nhãn cạnh — rất dễ làm mất nhánh con cũ hoặc bật sai cờ `isEndOfWord`. Khi làm thí nghiệm `CompactPatriciaTrie`, em học được rằng kích thước node nhỏ (giảm 70,43% bytes) không chỉ tiết kiệm RAM mà còn giúp DFS và tra cứu nhanh hơn nhờ tận dụng CPU cache. Nếu làm lại, em sẽ tự cài thêm `deleteWord` + hàm gộp cạnh sớm hơn để luyện chắc thao tác con trỏ cho buổi bảo vệ.

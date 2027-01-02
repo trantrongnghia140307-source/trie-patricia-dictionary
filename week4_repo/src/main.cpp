@@ -326,6 +326,48 @@ static void runOptimizationExperiment(const std::vector<std::string> &words)
     freeCompactPatriciaTrie(&compact);
 }
 
+static void runPrefixLengthSweep(void)
+{
+    int lengths[4] = {50, 100, 150, 200};
+    std::cout << "=== PREFIX-LENGTH SWEEP (2,000 words, 10x exact lookup = 40,000 q) ===\n";
+    std::cout << std::left << std::setw(12) << "PrefixLen"
+              << std::right << std::setw(14) << "StdNodes"
+              << std::right << std::setw(14) << "PatNodes"
+              << std::right << std::setw(14) << "StdLookup(ms)"
+              << std::right << std::setw(14) << "PatLookup(ms)"
+              << std::right << std::setw(10) << "Speedup" << "\n";
+    std::cout << std::string(78, '-') << "\n";
+    std::cout << std::fixed << std::setprecision(2);
+
+    for (int idx = 0; idx < 4; ++idx)
+    {
+        int len = lengths[idx];
+        std::vector<std::string> advWords;
+        std::string basePrefix(static_cast<std::size_t>(len), 'a');
+        for (int i = 0; i < 2000; ++i)
+        {
+            std::string suf;
+            int x = i;
+            for (int k = 0; k < 4; ++k)
+            {
+                suf.push_back(static_cast<char>('a' + (x % 26)));
+                x /= 26;
+            }
+            advWords.push_back(basePrefix + suf);
+        }
+
+        BenchResult r = runComparison(advWords, 10);
+        double speedup = (r.patLookupMs > 0.0) ? (r.stdLookupMs / r.patLookupMs) : 0.0;
+        std::cout << std::left << std::setw(12) << len
+                  << std::right << std::setw(14) << r.stdNodes
+                  << std::right << std::setw(14) << r.patNodes
+                  << std::right << std::setw(14) << r.stdLookupMs
+                  << std::right << std::setw(14) << r.patLookupMs
+                  << std::right << std::setw(9) << speedup << "x\n";
+    }
+    std::cout << std::string(78, '=') << "\n\n";
+}
+
 int main(int argc, char *argv[])
 {
     std::string dictPath = "data/words.txt";
@@ -382,6 +424,9 @@ int main(int argc, char *argv[])
 
     // Optimization experiment: fixed children[26] vs dynamic vector
     runOptimizationExperiment(words);
+
+    // Prefix-length sweep (50 / 100 / 150 / 200 chars)
+    runPrefixLengthSweep();
 
     if (interactive)
     {
